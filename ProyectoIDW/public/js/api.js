@@ -1,70 +1,66 @@
-// CONFIGURACIÓN DE LA API
 const API_URL = "/api";
-// Función general para realizar solicitudes
+
 async function solicitarAPI(ruta, opciones = {}) {
-    try {
-        const respuesta = await fetch(`${API_URL}${ruta}`, {
-            ...opciones,
-            // Permite enviar y recibir cookies de sesión
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json",
-                ...opciones.headers
-            }
-        });
-        // Convertimos la respuesta a JSON
-        const resultado = await respuesta.json();
-        // Comprobamos si ocurrió un error
-        if (!respuesta.ok) {
-            throw new Error(
-                resultado.message || "Error en la solicitud"
-            );
+    const respuesta = await fetch(`${API_URL}${ruta}`, {
+        ...opciones,
+        credentials: "include",
+        headers: {
+            ...(opciones.body
+                ? { "Content-Type": "application/json" }
+                : {}),
+            ...opciones.headers
         }
-        return resultado;
-    } catch (error) {
-        console.error("Error en la API:", error);
-        throw error;
+    });
+
+    const texto = await respuesta.text();
+
+    let resultado;
+
+    try {
+        resultado = texto ? JSON.parse(texto) : {};
+    } catch {
+        throw new Error("El servidor devolvió una respuesta inválida.");
     }
+
+    if (!respuesta.ok || resultado.success === false) {
+        throw new Error(
+            resultado.message || `Error HTTP: ${respuesta.status}`
+        );
+    }
+
+    return resultado;
 }
-// FUNCIONES DEL CATÁLOGO
+
+// CATÁLOGO
 export async function obtenerProductos() {
-    return await solicitarAPI("/catalogo");
+    return solicitarAPI("/catalogo");
 }
+
 export async function obtenerProducto(id) {
-    return await solicitarAPI(`/catalogo/${id}`);
+    return solicitarAPI(`/catalogo/${id}`);
 }
-export async function crearProducto(datos) {
-    return await solicitarAPI("/catalogo", {
-        method: "POST",
-        body: JSON.stringify(datos)
-    });
-}
-export async function actualizarProducto(id, datos) {
-    return await solicitarAPI(`/catalogo/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(datos)
-    });
-}
-export async function eliminarProducto(id) {
-    return await solicitarAPI(`/catalogo/${id}`, {
-        method: "DELETE"
-    });
-}
-// FUNCIONES DE AUTENTICACIÓN
-export async function iniciarSesion(datos) {
-    return await solicitarAPI("/auth/login", {
-        method: "POST",
-        body: JSON.stringify(datos)
-    });
-}
+
+// AUTENTICACIÓN
 export async function registrarUsuario(datos) {
-    return await solicitarAPI("/auth/registro", {
+    return solicitarAPI("/auth/register", {
         method: "POST",
         body: JSON.stringify(datos)
     });
 }
+
+export async function iniciarSesion(datos) {
+    return solicitarAPI("/auth/login", {
+        method: "POST",
+        body: JSON.stringify(datos)
+    });
+}
+
 export async function cerrarSesion() {
-    return await solicitarAPI("/auth/logout", {
+    return solicitarAPI("/auth/logout", {
         method: "POST"
     });
+}
+
+export async function obtenerSesion() {
+    return solicitarAPI("/auth/me");
 }
