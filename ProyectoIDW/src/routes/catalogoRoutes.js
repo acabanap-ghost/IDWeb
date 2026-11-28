@@ -5,9 +5,9 @@ import { validateSession, roleValidation } from '../middleware/authValidation.js
 
 const router = Router();
 
-// Rutas de consulta con sesión activa
-router.get('/', validateSession, catalogoControllers.obtenerCatalogo);
-router.get('/:id', validateSession, validateIdParam, catalogoControllers.obtenerElementoPorId);
+// Rutas de consulta públicas (sin exigir sesión)
+router.get('/', catalogoControllers.obtenerCatalogo);
+router.get('/:id', validateIdParam, catalogoControllers.obtenerElementoPorId);
 
 // Rutas de administración con sesión activa y rol admin
 router.post('/', validateSession, roleValidation, validateBody, catalogoControllers.crearElemento);
