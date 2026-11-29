@@ -5,7 +5,7 @@ import { validateCamposRegister, validateCamposLogin, validateSession } from '..
 const router = Router();
 
 // Rutas públicas de autenticación
-router.post('/register', validateCamposRegister, authControllers.register);
+router.post('/registro', validateCamposRegister, authControllers.register);
 router.post('/login', validateCamposLogin, authControllers.login);
 
 // Rutas protegidas que requieren sesión activa

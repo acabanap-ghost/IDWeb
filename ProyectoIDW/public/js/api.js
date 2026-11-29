@@ -57,6 +57,11 @@ export async function iniciarSesion(datos) {
         body: JSON.stringify(datos)
     });
 }
+
+export async function obtenerSesionActual() {
+    return await solicitarAPI("/auth/me");
+}
+
 export async function registrarUsuario(datos) {
     return await solicitarAPI("/auth/registro", {
         method: "POST",
