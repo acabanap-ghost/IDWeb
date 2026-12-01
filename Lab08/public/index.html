@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión Académica - Estudiantes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="contenedor">
+    <!-- Barra superior con navegación entre vistas -->
+    <header class="barra-superior">
+      <div class="titulo-app">Gestión Académica</div>
+      <nav class="pestanas">
+        <button type="button" class="tab-btn activo" data-vista="registro">Registro</button>
+        <button type="button" class="tab-btn" data-vista="estudiantes">Estudiantes</button>
+      </nav>
+    </header>
+
+    <!-- Contenedor para notificaciones de éxito o error -->
+    <div id="mensaje-estado" class="alerta oculto"></div>
+
+    <main>
+      <!-- Vista 1: Formulario para registrar nuevos estudiantes -->
+      <section id="vista-registro" class="vista activa">
+        <div class="layout-registro">
+          <form id="form-registro" class="tarjeta-form">
+            <h2>Registrar Estudiante</h2>
+
+            <div class="campo">
+              <label for="reg-nombre">Nombre</label>
+              <input type="text" id="reg-nombre" name="nombre" maxlength="100" placeholder="Ej. Ana María Quispe" required>
+            </div>
+
+            <div class="campo">
+              <label for="reg-email">Email</label>
+              <input type="email" id="reg-email" name="email" maxlength="100" placeholder="Ej. aquispe@unsa.edu.pe" required>
+            </div>
+
+            <div class="campo">
+              <label for="reg-carrera">Carrera</label>
+              <!-- list conecta el input con sugerencias desplegables -->
+              <input type="text" id="reg-carrera" name="carrera" list="lista-carreras" maxlength="80" placeholder="Ej. Ingeniería de Sistemas" required>
+              <datalist id="lista-carreras">
+                <option value="Ingeniería de Sistemas">
+                <option value="Ciencia de la Computación">
+                <option value="Ingeniería Industrial">
+                <option value="Ingeniería Civil">
+                <option value="Administración">
+              </datalist>
+            </div>
+
+            <button type="submit" class="btn btn-primario">Registrarse</button>
+          </form>
+
+          <!-- Panel informativo lateral -->
+          <aside class="img-ilustracion">
+            <img src="img/animation_studio-student-8800722.jpg" alt="Ilustración de estudiantes anime" sizes="(max-width: 600px) 100vw, 600px" width="600" height="300">
+            <h3>Módulo CRUD Estudiantes</h3>
+            <p>Registra nuevos alumnos, consulta registros por ID o filtros y actualiza sus datos sin recargar la página.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Vista 2: Listado en tabla y panel de búsqueda -->
+      <section id="vista-estudiantes" class="vista oculto">
+        <div class="layout-estudiantes">
+          <aside class="panel-filtros">
+            <h3>Filtrar / Buscar</h3>
+            <form id="form-filtros">
+              <div class="campo">
+                <label for="filtro-nombre">Nombre</label>
+                <input type="text" id="filtro-nombre" placeholder="Buscar por nombre">
+              </div>
+
+              <div class="campo">
+                <label for="filtro-carrera">Carrera</label>
+                <input type="text" id="filtro-carrera" placeholder="Buscar por carrera">
+              </div>
+
+              <div class="campo">
+                <label for="filtro-id">Id</label>
+                <input type="number" id="filtro-id" min="1" placeholder="Ej. 1">
+              </div>
+
+              <div class="acciones-filtro">
+                <button type="submit" class="btn btn-primario">Buscar</button>
+                <button type="button" id="btn-limpiar" class="btn btn-secundario">Limpiar</button>
+              </div>
+            </form>
+          </aside>
+
+          <div class="panel-tabla">
+            <div class="tabla-contenedor">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Id</th>
+                    <th>Nombre</th>
+                    <th>Carrera</th>
+                    <th>Email</th>
+                    <th>Creado en</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <!-- script.js inserta aquí las filas dinámicamente -->
+                <tbody id="cuerpo-tabla"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Ventana modal oculta para editar un estudiante existente -->
+  <div id="modal-editar" class="modal-fondo oculto">
+    <div class="modal-caja">
+      <h3>Editar Estudiante</h3>
+      <form id="form-editar">
+        <!-- Campo oculto para conservar el ID del estudiante en edición -->
+        <input type="hidden" id="edit-id">
+
+        <div class="campo">
+          <label for="edit-nombre">Nombre</label>
+          <input type="text" id="edit-nombre" maxlength="100" required>
+        </div>
+
+        <div class="campo">
+          <label for="edit-email">Correo</label>
+          <input type="email" id="edit-email" maxlength="100" required>
+        </div>
+
+        <div class="campo">
+          <label for="edit-carrera">Carrera</label>
+          <input type="text" id="edit-carrera" maxlength="80" required>
+        </div>
+
+        <div class="modal-botones">
+          <button type="button" id="btn-cancelar" class="btn btn-secundario">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Aceptar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
