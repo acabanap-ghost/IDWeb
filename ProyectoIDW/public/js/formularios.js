@@ -7,11 +7,21 @@ import {
 import { verificarSesion } from "./auth.js";
 
 export function abrirModal(idModal) {
-    document.getElementById(idModal)?.classList.remove("hidden");
+    const modal = document.getElementById(idModal);
+    modal?.classList.remove("hidden");
+    // Lleva el foco al primer control para que el teclado funcione de inmediato
+    modal?.querySelector("input:not([type=hidden]), select, textarea, button:not(.btn-close)")?.focus();
 }
 
 export function cerrarModal(idModal) {
     document.getElementById(idModal)?.classList.add("hidden");
+}
+
+// Cierre iniciado por la persona (Escape o clic en el fondo): usa el botón de cancelar si existe
+function cerrarPorUsuario(modal) {
+    const btn = modal.querySelector("[data-close]");
+    if (btn) btn.click();
+    else modal.classList.add("hidden");
 }
 
 function mostrarError(idElemento, mensaje) {
@@ -65,8 +75,14 @@ export function inicializarFormularios(onActualizarCatalogo) {
 
     document.querySelectorAll(".modal").forEach((modal) => {
         modal.addEventListener("click", (e) => {
-            if (e.target === modal) modal.classList.add("hidden");
+            if (e.target === modal) cerrarPorUsuario(modal);
         });
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        document.querySelectorAll(".modal:not(.hidden)").forEach(cerrarPorUsuario);
+        document.getElementById("drawerCarrito")?.classList.add("hidden");
     });
 
     // Botones de apertura
@@ -94,6 +110,8 @@ export function inicializarFormularios(onActualizarCatalogo) {
     formLogin?.addEventListener("submit", async (e) => {
         e.preventDefault();
         mostrarError("errorLogin", "");
+        const btn = e.submitter;
+        if (btn) btn.disabled = true;
 
         const correo = document.getElementById("loginCorreo")?.value.trim() || "";
         const password = document.getElementById("loginPassword")?.value || "";
@@ -106,6 +124,8 @@ export function inicializarFormularios(onActualizarCatalogo) {
             if (onActualizarCatalogo) await onActualizarCatalogo();
         } catch (error) {
             mostrarError("errorLogin", error.message || "Credenciales inválidas");
+        } finally {
+            if (btn) btn.disabled = false;
         }
     });
 
@@ -114,6 +134,8 @@ export function inicializarFormularios(onActualizarCatalogo) {
     formRegistro?.addEventListener("submit", async (e) => {
         e.preventDefault();
         mostrarError("errorRegistro", "");
+        const btn = e.submitter;
+        if (btn) btn.disabled = true;
 
         const username = document.getElementById("regUsername")?.value.trim() || "";
         const lastname = document.getElementById("regLastname")?.value.trim() || "";
@@ -129,6 +151,8 @@ export function inicializarFormularios(onActualizarCatalogo) {
             if (onActualizarCatalogo) await onActualizarCatalogo();
         } catch (error) {
             mostrarError("errorRegistro", error.message || "No se pudo completar el registro");
+        } finally {
+            if (btn) btn.disabled = false;
         }
     });
 
@@ -137,6 +161,8 @@ export function inicializarFormularios(onActualizarCatalogo) {
     formProducto?.addEventListener("submit", async (e) => {
         e.preventDefault();
         mostrarError("errorProducto", "");
+        const btn = e.submitter;
+        if (btn) btn.disabled = true;
 
         const id = document.getElementById("prodId")?.value;
         const datos = {
@@ -159,6 +185,8 @@ export function inicializarFormularios(onActualizarCatalogo) {
             if (onActualizarCatalogo) await onActualizarCatalogo();
         } catch (error) {
             mostrarError("errorProducto", error.message || "Error al guardar la publicación");
+        } finally {
+            if (btn) btn.disabled = false;
         }
     });
 }
