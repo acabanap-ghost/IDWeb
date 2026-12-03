@@ -3,158 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SportTáctico Perú | Deportes, Academias y Defensa Personal</title>
+    <title>SportTáctico Perú</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-    <!-- HEADER ESTILO MARKETPLACE -->
+    <!-- NAVBAR UNIFICADO -->
     <header class="navbar">
-        <div class="navbar-top container">
-            <!-- Logo -->
-            <a href="#" class="logo">
-                <span class="logo-icon">ST</span>
-                <div class="logo-text">
-                    <strong>SportTáctico</strong>
-                    <span>Deportes & Defensa</span>
-                </div>
-            </a>
+        <div class="container navbar-inner">
+            <a href="#" class="logo">SPORTTÁCTICO</a>
 
-            <!-- Buscador central -->
             <form id="formBuscador" class="search-bar">
                 <input 
                     type="text" 
                     id="inputBusqueda" 
-                    placeholder="Buscar academias, artículos deportivos, equipamiento de básquet..."
+                    placeholder="Buscar en la sección..."
                     autocomplete="off"
                 >
-                <button type="submit" aria-label="Buscar">Buscar</button>
             </form>
 
-            <!-- Acciones de usuario y carrito -->
             <div class="user-actions">
-                <!-- Vista cuando NO hay sesión -->
                 <div id="guestControls" class="auth-links">
-                    <button type="button" id="btnAbrirRegistro" class="btn-link">Crea tu cuenta</button>
-                    <button type="button" id="btnAbrirLogin" class="btn-link font-bold">Ingresa</button>
+                    <button type="button" id="btnAbrirLogin" class="btn-nav">Ingresar</button>
+                    <button type="button" id="btnAbrirRegistro" class="btn-nav">Registro</button>
                 </div>
 
-                <!-- Vista cuando SÍ hay sesión -->
                 <div id="userControls" class="auth-logged hidden">
-                    <span id="userGreeting" class="user-name">Hola, Usuario</span>
-                    <span id="userRoleBadge" class="role-badge hidden">Admin</span>
-                    <button type="button" id="btnCerrarSesion" class="btn-link-danger">Salir</button>
+                    <span id="userGreeting" class="user-name">Hola</span>
+                    <span id="userRoleBadge" class="role-label hidden">Admin</span>
+                    <button type="button" id="btnCerrarSesion" class="btn-nav danger">Salir</button>
                 </div>
 
-                <!-- Botón Carrito -->
-                <button type="button" id="btnAbrirCarrito" class="cart-btn">
-                    <span>Carrito</span>
-                    <span id="contadorCarrito" class="cart-badge">0</span>
+                <button type="button" id="btnAbrirCarrito" class="btn-nav-cart">
+                    Carrito (<span id="contadorCarrito">0</span>)
                 </button>
             </div>
         </div>
-
-        <!-- Barra secundaria de categorías -->
-        <nav class="navbar-categories">
-            <div class="container categories-list">
-                <button type="button" class="cat-tab active" data-categoria="">Todas las categorías</button>
-                <button type="button" class="cat-tab" data-categoria="Academias">Academias</button>
-                <button type="button" class="cat-tab" data-categoria="Aerobicos">Aeróbicos</button>
-                <button type="button" class="cat-tab" data-categoria="Armas de Fuego">Armas de Fuego</button>
-                <button type="button" class="cat-tab" data-categoria="Articulos deportivos">Artículos deportivos</button>
-                <button type="button" class="cat-tab" data-categoria="Basquet">Básquet</button>
-            </div>
-        </nav>
     </header>
 
-    <!-- BANNER HERO (ESPACIO PARA IMAGEN PROMOCIONAL) -->
-    <section class="hero-banner">
-        <div class="container hero-grid">
-            <div class="hero-info">
-                <span class="hero-tag">TEMPORADA 2026 • AREQUIPA Y TODO EL PERÚ</span>
-                <h1>Equipamiento deportivo, academias y defensa personal en un solo lugar</h1>
-                <p>Encuentra clases certificadas, indumentaria de alto rendimiento y artículos autorizados con garantía.</p>
-                <div class="hero-cta">
-                    <a href="#seccionCatalogo" class="btn-primary">Explorar catálogo</a>
-                    <button type="button" id="btnNuevoProducto" class="btn-admin hidden">+ Publicar nuevo ítem</button>
+    <!-- ESCENARIO PRINCIPAL BICOLOR POR SECCIÓN -->
+    <main id="bloquePrincipal" class="catalog-stage theme-academias">
+
+        <!-- PLANO SUPERIOR: ENCABEZADO Y PESTAÑAS -->
+        <section class="stage-top">
+            <div class="container">
+                <div id="avisoSesion" class="session-notice hidden">
+                    <span>Vista previa local. Inicia sesión para gestionar o sincronizar con el servidor.</span>
+                    <button type="button" id="btnLoginBanner" class="btn-notice-action">Iniciar sesión</button>
                 </div>
-            </div>
-            <div class="hero-image-slot">
-                <!-- REEMPLAZA 'assets/banner-principal.jpg' CON TU IMAGEN -->
-                <img src="assets/banner-principal.jpg" alt="Banner Deportes y Defensa" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                <div class="image-placeholder-box" style="display: none;">
-                    <span>Espacio para Banner Principal</span>
-                    <small>Guardar como: public/assets/banner-principal.jpg (800x360 px)</small>
+
+                <div class="stage-header">
+                    <div class="stage-title-area">
+                        <span id="etiquetaSeccion" class="stage-kicker">FORMACIÓN Y ENTRENAMIENTO</span>
+                        <h1>Este mes en SportTáctico</h1>
+                        <p id="subtituloSeccion">Conoce nuestras academias, sesiones de entrenamiento y equipamiento disponible en Arequipa.</p>
+                    </div>
+
+                    <div class="stage-controls">
+                        <select id="ordenarPor" class="select-stage" aria-label="Ordenar por">
+                            <option value="relevancia">Orden: Destacados</option>
+                            <option value="precio-asc">Precio: Menor a mayor</option>
+                            <option value="precio-desc">Precio: Mayor a menor</option>
+                            <option value="nombre-asc">Nombre: A - Z</option>
+                        </select>
+
+                        <button type="button" id="btnNuevoProducto" class="btn-publish hidden">+ Publicar</button>
+                    </div>
                 </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- CONTENIDO PRINCIPAL: SIDEBAR DE FILTROS + GRILLA DE PRODUCTOS -->
-    <main id="seccionCatalogo" class="container main-layout">
-        
-        <!-- COLUMNA IZQUIERDA: FILTROS -->
-        <aside class="sidebar-filters">
-            <div class="filter-header">
-                <h2>Filtros</h2>
-                <button type="button" id="btnLimpiarFiltros" class="btn-clear">Limpiar</button>
+                <nav class="section-tabs" id="sectionTabs" role="tablist" aria-label="Secciones del catálogo">
+                    <button type="button" class="tab-btn active" data-cat="Academias" role="tab" aria-selected="true">
+                        Academias
+                    </button>
+                    <button type="button" class="tab-btn" data-cat="Aerobicos" role="tab" aria-selected="false">
+                        Aeróbicos
+                    </button>
+                    <button type="button" class="tab-btn" data-cat="Basquet" role="tab" aria-selected="false">
+                        Básquet
+                    </button>
+                    <button type="button" class="tab-btn" data-cat="Articulos deportivos" role="tab" aria-selected="false">
+                        Artículos Deportivos
+                    </button>
+                    <button type="button" class="tab-btn" data-cat="Armas de Fuego" role="tab" aria-selected="false">
+                        Armas de Fuego
+                    </button>
+                </nav>
             </div>
+        </section>
 
-            <div class="filter-group">
-                <h3>Categoría</h3>
-                <select id="filtroCategoria" class="form-control">
-                    <option value="">Todas</option>
-                    <option value="Academias">Academias</option>
-                    <option value="Aerobicos">Aeróbicos</option>
-                    <option value="Armas de Fuego">Armas de Fuego</option>
-                    <option value="Articulos deportivos">Artículos deportivos</option>
-                    <option value="Basquet">Básquet</option>
-                </select>
-            </div>
-
-            <div class="filter-group">
-                <h3>Estado</h3>
-                <select id="filtroEstado" class="form-control">
-                    <option value="">Todos los estados</option>
-                    <option value="activo">Activo / Disponible</option>
-                    <option value="inactivo">Inactivo / Agotado</option>
-                </select>
-            </div>
-
-            <div class="filter-group">
-                <h3>Rango de precio (S/)</h3>
-                <div class="price-inputs">
-                    <input type="number" id="precioMin" placeholder="Mín" min="0" class="form-control">
-                    <span>-</span>
-                    <input type="number" id="precioMax" placeholder="Máx" min="0" class="form-control">
+        <!-- PLANO INFERIOR: CATÁLOGO DE LA SECCIÓN ACTIVA -->
+        <section class="stage-body">
+            <div class="container">
+                <div id="avisoNormativo" class="normative-strip hidden">
+                    Adquisición sujeta a presentación de licencia SUCAMEC vigente y verificación de identidad en sede autorizada de Arequipa.
                 </div>
-                <button type="button" id="btnAplicarPrecio" class="btn-secondary full-width mt-2">Aplicar</button>
-            </div>
 
-            <div class="filter-group">
-                <h3>Ordenar por</h3>
-                <select id="ordenarPor" class="form-control">
-                    <option value="relevancia">Más relevantes</option>
-                    <option value="precio-asc">Menor precio</option>
-                    <option value="precio-desc">Mayor precio</option>
-                    <option value="nombre-asc">Nombre: A - Z</option>
-                </select>
-            </div>
-        </aside>
-
-        <!-- COLUMNA DERECHA: LISTADO DEL CATÁLOGO -->
-        <section class="catalog-section">
-            <div class="catalog-toolbar">
-                <p id="resultadosContador" class="results-count">Mostrando catálogo disponible</p>
-                <div id="avisoSesion" class="session-banner hidden">
-                    <span>Inicia sesión para sincronizar con el catálogo oficial del servidor.</span>
-                    <button type="button" id="btnLoginBanner" class="btn-small">Iniciar sesión</button>
-                </div>
-            </div>
-
-            <!-- Aquí productos.js inyectará las tarjetas -->
-            <div id="contenedorProductos" class="products-grid">
-                <!-- Tarjetas dinámicas -->
+                <div id="gridSeccionActiva" class="editorial-grid"></div>
             </div>
         </section>
 
@@ -162,116 +109,93 @@
 
     <!-- FOOTER -->
     <footer class="footer">
-        <div class="container footer-content">
-            <div>
-                <strong>SportTáctico Perú — Grupo 07</strong>
-                <p>Plataforma de Deportes, Academias y Defensa Personal.</p>
-            </div>
-            <div class="footer-links">
-                <span>Academias</span> •
-                <span>Aeróbicos</span> •
-                <span>Armas de Fuego</span> •
-                <span>Artículos deportivos</span> •
-                <span>Básquet</span>
-            </div>
+        <div class="container footer-inner">
+            <span>SPORTTÁCTICO PERÚ</span>
+            <span>Arequipa — Formación Deportiva y Equipamiento Autorizado</span>
         </div>
     </footer>
 
-    <!-- ===================================================================== -->
-    <!-- MODALES (LOGIN, REGISTRO, CRUD ADMIN Y CARRITO)                       -->
-    <!-- ===================================================================== -->
-
-    <!-- MODAL INICIAR SESIÓN -->
+    <!-- MODALES -->
     <div id="modalLogin" class="modal hidden">
-        <div class="modal-card">
+        <div class="modal-dialog">
             <div class="modal-header">
-                <h3>Ingresa a tu cuenta</h3>
+                <h3>Iniciar sesión</h3>
                 <button type="button" class="btn-close" data-close="modalLogin">&times;</button>
             </div>
             <form id="formLogin" class="modal-body">
                 <div class="form-group">
-                    <label for="loginCorreo">Correo electrónico</label>
-                    <input type="email" id="loginCorreo" required placeholder="ejemplo@unsa.edu.pe" class="form-control">
+                    <label for="loginCorreo">Correo</label>
+                    <input type="email" id="loginCorreo" required placeholder="tucorreo@ejemplo.com" class="form-control">
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">Contraseña</label>
-                    <input type="password" id="loginPassword" required minlength="6" placeholder="Mínimo 6 caracteres" class="form-control">
+                    <input type="password" id="loginPassword" required minlength="6" placeholder="••••••" class="form-control">
                 </div>
                 <p id="errorLogin" class="error-msg hidden"></p>
-                <button type="submit" class="btn-primary full-width">Continuar</button>
-                <div class="demo-credentials">
-                    <small><strong>Cuentas de prueba:</strong><br>
-                    Admin: <code>juan@unsa.edu.pe</code> / <code>123456</code><br>
-                    Cliente: <code>maria@unsa.edu.pe</code> / <code>123456</code></small>
-                </div>
+                <button type="submit" class="btn-modal-primary full-width">Entrar</button>
             </form>
         </div>
     </div>
 
-    <!-- MODAL REGISTRO -->
     <div id="modalRegistro" class="modal hidden">
-        <div class="modal-card">
+        <div class="modal-dialog">
             <div class="modal-header">
-                <h3>Completa tus datos</h3>
+                <h3>Crear cuenta</h3>
                 <button type="button" class="btn-close" data-close="modalRegistro">&times;</button>
             </div>
             <form id="formRegistro" class="modal-body">
                 <div class="form-row">
                     <div class="form-group">
                         <label for="regUsername">Nombre</label>
-                        <input type="text" id="regUsername" required placeholder="Tu nombre" class="form-control">
+                        <input type="text" id="regUsername" required class="form-control">
                     </div>
                     <div class="form-group">
                         <label for="regLastname">Apellido</label>
-                        <input type="text" id="regLastname" required placeholder="Tu apellido" class="form-control">
+                        <input type="text" id="regLastname" required class="form-control">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="regCorreo">Correo electrónico</label>
-                    <input type="email" id="regCorreo" required placeholder="correo@dominio.com" class="form-control">
+                    <label for="regCorreo">Correo</label>
+                    <input type="email" id="regCorreo" required class="form-control">
                 </div>
                 <div class="form-group">
                     <label for="regPassword">Contraseña</label>
-                    <input type="password" id="regPassword" required minlength="6" placeholder="Mínimo 6 caracteres" class="form-control">
+                    <input type="password" id="regPassword" required minlength="6" class="form-control">
                 </div>
                 <p id="errorRegistro" class="error-msg hidden"></p>
-                <button type="submit" class="btn-primary full-width">Crear cuenta</button>
+                <button type="submit" class="btn-modal-primary full-width">Registrarme</button>
             </form>
         </div>
     </div>
 
-    <!-- MODAL CREAR / EDITAR ELEMENTO (SOLO ADMIN) -->
     <div id="modalProducto" class="modal hidden">
-        <div class="modal-card">
+        <div class="modal-dialog">
             <div class="modal-header">
-                <h3 id="tituloModalProducto">Publicar en el catálogo</h3>
+                <h3 id="tituloModalProducto">Publicación</h3>
                 <button type="button" class="btn-close" data-close="modalProducto">&times;</button>
             </div>
             <form id="formProducto" class="modal-body">
                 <input type="hidden" id="prodId">
-                
                 <div class="form-group">
-                    <label for="prodNombre">Título de la publicación *</label>
-                    <input type="text" id="prodNombre" required placeholder="Ej. Academia de Básquet Juvenil" class="form-control">
+                    <label for="prodNombre">Título</label>
+                    <input type="text" id="prodNombre" required class="form-control">
                 </div>
-
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="prodCategoria">Categoría *</label>
+                        <label for="prodCategoria">Sección / Categoría</label>
                         <select id="prodCategoria" required class="form-control">
                             <option value="Academias">Academias</option>
                             <option value="Aerobicos">Aeróbicos</option>
-                            <option value="Armas de Fuego">Armas de Fuego</option>
-                            <option value="Articulos deportivos">Artículos deportivos</option>
                             <option value="Basquet">Básquet</option>
+                            <option value="Articulos deportivos">Artículos deportivos</option>
+                            <option value="Armas de Fuego">Armas de Fuego</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="prodPrecio">Precio (S/) *</label>
-                        <input type="number" id="prodPrecio" required min="0" step="0.01" placeholder="0.00" class="form-control">
+                        <label for="prodPrecio">Precio (S/)</label>
+                        <input type="number" id="prodPrecio" required min="0" step="0.01" class="form-control">
                     </div>
                 </div>
-
                 <div class="form-row">
                     <div class="form-group">
                         <label for="prodEstado">Estado</label>
@@ -281,47 +205,71 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="prodImagen">Ruta de imagen (opcional)</label>
-                        <input type="text" id="prodImagen" placeholder="assets/nombre-imagen.jpg" class="form-control">
+                        <label for="prodImagen">Imagen (ruta)</label>
+                        <input type="text" id="prodImagen" placeholder="assets/foto.jpg" class="form-control">
                     </div>
                 </div>
-
                 <div class="form-group">
-                    <label for="prodDescripcion">Descripción detallada *</label>
-                    <textarea id="prodDescripcion" rows="3" required placeholder="Incluye características, horarios de academia o especificaciones técnicas..." class="form-control"></textarea>
+                    <label for="prodDescripcion">Descripción</label>
+                    <textarea id="prodDescripcion" rows="3" required class="form-control"></textarea>
                 </div>
-
                 <p id="errorProducto" class="error-msg hidden"></p>
                 <div class="modal-footer-btns">
-                    <button type="button" class="btn-secondary" data-close="modalProducto">Cancelar</button>
-                    <button type="submit" class="btn-primary">Guardar publicación</button>
+                    <button type="button" class="btn-nav" data-close="modalProducto">Cancelar</button>
+                    <button type="submit" class="btn-modal-primary">Guardar</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- PANEL LATERAL CARRITO DE COMPRAS -->
-    <div id="drawerCarrito" class="drawer-overlay hidden">
-        <div class="drawer-panel">
+    <div id="modalConsulta" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloConsulta">
+        <div class="modal-dialog">
             <div class="modal-header">
-                <h3>Tu carrito de compras</h3>
-                <button type="button" class="btn-close" id="btnCerrarCarrito">&times;</button>
+                <h3 id="tituloConsulta">Producto regulado</h3>
+                <button type="button" class="btn-close" data-close="modalConsulta" aria-label="Cerrar">&times;</button>
             </div>
-            <div id="listaCarrito" class="drawer-body">
-                <!-- Ítems del carrito -->
-            </div>
-            <div class="drawer-footer">
-                <div class="total-row">
-                    <span>Total a pagar:</span>
-                    <strong id="totalCarrito">S/ 0.00</strong>
-                </div>
-                <button type="button" id="btnFinalizarCompra" class="btn-primary full-width">Confirmar reserva / compra</button>
-                <button type="button" id="btnVaciarCarrito" class="btn-link-danger full-width mt-2">Vaciar carrito</button>
+            <div class="modal-body">
+                <p><strong id="consultaProducto"></strong></p>
+                <p class="hint-text">Este producto no se compra en línea. Para adquirirlo debes presentar tu licencia SUCAMEC vigente y verificar tu identidad en una sede autorizada de Arequipa.</p>
+                <button type="button" class="btn-modal-primary full-width" data-close="modalConsulta">Entendido</button>
             </div>
         </div>
     </div>
 
-    <!-- SCRIPTS MODULARES -->
+    <div id="modalConfirmar" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="tituloConfirmar">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="tituloConfirmar">Confirmar acción</h3>
+            </div>
+            <div class="modal-body">
+                <p id="textoConfirmar"></p>
+                <div class="modal-footer-btns">
+                    <button type="button" id="btnConfirmarCancel" class="btn-nav" data-close="modalConfirmar">Cancelar</button>
+                    <button type="button" id="btnConfirmarOk" class="btn-modal-primary">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DRAWER CARRITO -->
+    <div id="drawerCarrito" class="drawer-overlay hidden">
+        <div class="drawer-panel">
+            <div class="modal-header">
+                <h3>Carrito</h3>
+                <button type="button" class="btn-close" id="btnCerrarCarrito">&times;</button>
+            </div>
+            <div id="listaCarrito" class="drawer-body"></div>
+            <div class="drawer-footer">
+                <div class="total-row">
+                    <span>Total</span>
+                    <strong id="totalCarrito">S/ 0.00</strong>
+                </div>
+                <button type="button" id="btnFinalizarCompra" class="btn-modal-primary full-width">Confirmar compra</button>
+                <button type="button" id="btnVaciarCarrito" class="btn-nav danger full-width mt-2">Vaciar carrito</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module" src="js/main.js"></script>
 </body>
 </html>
