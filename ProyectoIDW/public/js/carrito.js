@@ -1,18 +1,29 @@
-// GESTIÓN DEL CARRITO DE COMPRAS
 import { obtenerUsuarioActual } from "./auth.js";
+import { mostrarToast } from "./ui.js";
 
 const STORAGE_CART = "sporttactico_carrito";
 
 function leerCarrito() {
     try {
-        return JSON.parse(localStorage.getItem(STORAGE_CART)) || [];
+        const datos = JSON.parse(localStorage.getItem(STORAGE_CART));
+        if (!Array.isArray(datos)) return [];
+        // Descarta entradas manipuladas o corruptas en localStorage
+        return datos
+            .filter((i) => i && typeof i.nombre === "string"
+                && Number.isFinite(Number(i.precio))
+                && Number.isInteger(i.cantidad) && i.cantidad > 0)
+            .map((i) => ({ ...i, precio: Number(i.precio) }));
     } catch {
         return [];
     }
 }
 
 function guardarCarrito(items) {
-    localStorage.setItem(STORAGE_CART, JSON.stringify(items));
+    try {
+        localStorage.setItem(STORAGE_CART, JSON.stringify(items));
+    } catch {
+        mostrarToast("No se pudo guardar el carrito en este navegador.", "error");
+    }
 }
 
 export function agregarAlCarrito(producto) {
@@ -64,7 +75,7 @@ export function renderizarCarrito() {
 
     if (carrito.length === 0) {
         const vacio = document.createElement("p");
-        vacio.style.cssText = "color: #666; text-align: center; margin-top: 32px;";
+        vacio.className = "cart-empty";
         vacio.textContent = "Tu carrito está vacío.";
         lista.appendChild(vacio);
         return;
@@ -131,7 +142,7 @@ export function inicializarCarrito(abrirModalLoginFn) {
     btnFinalizar?.addEventListener("click", () => {
         const carrito = leerCarrito();
         if (carrito.length === 0) {
-            alert("Agrega al menos un ítem al carrito antes de confirmar.");
+            mostrarToast("Agrega al menos un ítem al carrito antes de confirmar.", "error");
             return;
         }
 
@@ -143,7 +154,7 @@ export function inicializarCarrito(abrirModalLoginFn) {
         }
 
         const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
-        alert(`¡Reserva/compra confirmada para ${usuario.nombre}!\nTotal: S/ ${total.toFixed(2)}`);
+        mostrarToast(`¡Reserva confirmada para ${usuario.nombre}! Total: S/ ${total.toFixed(2)}`, "ok");
         guardarCarrito([]);
         renderizarCarrito();
         cerrar();
