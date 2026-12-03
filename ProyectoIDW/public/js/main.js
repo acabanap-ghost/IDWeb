@@ -1,32 +1,41 @@
-import { cargarProductos, refrescarVistaProductos } from "./productos.js";
+import { verificarSesion } from "./auth.js";
+import { inicializarFormularios, abrirModalProducto } from "./formularios.js";
+import {
+    cargarProductos,
+    refrescarVistaProductos,
+    registrarCallbackEditar
+} from "./productos.js";
 import { inicializarFiltros } from "./filtros.js";
 import { inicializarCarrito } from "./carrito.js";
-import { verificarSesion } from "./auth.js";
-
 document.addEventListener("DOMContentLoaded", async () => {
     console.log("Tienda deportiva iniciada correctamente");
-
-    // 1. Verificar la sesión del usuario (para mostrar su nombre o el botón de admin)
+    // 1. Siempre verificar sesión (afecta a todas las páginas)
     await verificarSesion();
-
-    // 2. Cargar los productos desde el backend (o los de prueba si falla)
-    await cargarProductos();
-
-    // 3. Inicializar los filtros.
-    // Le pasamos "refrescarVistaProductos" para que, cada vez que el usuario
-    // busque o cambie una categoría, la pantalla se actualice.
-    inicializarFiltros(() => {
-        refrescarVistaProductos();
+    // 2. Siempre inicializar formularios (login/registro están en todas)
+    inicializarFormularios(async () => {
+        if (document.getElementById("contenedorProductos")) {
+            await cargarProductos();
+        }
     });
-
-    // 4. Inicializar el carrito (el panel lateral).
-    // Le pasamos una función por si el usuario intenta comprar sin iniciar sesión.
+    // 3. Solo si estamos en la página del catálogo (index.html)
+    if (document.getElementById("contenedorProductos")) {
+        registrarCallbackEditar((producto) => {
+            abrirModalProducto(producto);
+        });
+        const contenedor = document.getElementById("contenedorProductos");
+        contenedor.innerHTML = "<p>Cargando catálogo...</p>";
+        await cargarProductos();
+        inicializarFiltros(() => {
+            refrescarVistaProductos();
+        });
+    }
+    // 4. Siempre inicializar carrito (el drawer puede estar en todas)
     inicializarCarrito(() => {
-        // Aquí deberías abrir el modal de login de André.
-        // Por ahora, solo mostramos una alerta:
-        alert("Debes iniciar sesión para finalizar la compra.");
-        
-        // Si André tiene un modal con id="modalLogin", puedes usar:
-        // document.getElementById("modalLogin").classList.remove("hidden");
+        const modalLogin = document.getElementById("modalLogin");
+        if (modalLogin) {
+            modalLogin.classList.remove("hidden");
+        } else {
+            alert("Debes iniciar sesión para finalizar la compra.");
+        }
     });
 });

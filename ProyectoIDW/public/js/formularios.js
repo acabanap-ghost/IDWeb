@@ -5,7 +5,7 @@ import {
     actualizarProducto
 } from "./api.js";
 import { verificarSesion } from "./auth.js";
-
+// UTILIDADES DE MODALES
 export function abrirModal(idModal) {
     document.getElementById(idModal)?.classList.remove("hidden");
 }
@@ -13,7 +13,7 @@ export function abrirModal(idModal) {
 export function cerrarModal(idModal) {
     document.getElementById(idModal)?.classList.add("hidden");
 }
-
+// UTILIDADES DE MENSAJES
 function mostrarError(idElemento, mensaje) {
     const el = document.getElementById(idElemento);
     if (!el) return;
@@ -26,12 +26,42 @@ function mostrarError(idElemento, mensaje) {
     }
 }
 
+function mostrarCargando(idBoton, cargando, textoOriginal = "Guardar") {
+    const btn = document.getElementById(idBoton);
+    if (!btn) return;
+    if (cargando) {
+        btn.disabled = true;
+        btn.dataset.textoOriginal = textoOriginal;
+        btn.textContent = "Procesando...";
+    } else {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.textoOriginal || textoOriginal;
+    }
+}
+
+// VALIDACIONES (Sílabo: validación del lado del navegador)
+const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function validarEmail(correo) {
+    return REGEX_EMAIL.test(correo);
+}
+function validarPassword(password) {
+    // Mínimo 6 caracteres 
+    return password.length >= 6;
+}
+function validarNombre(nombre) {
+    return nombre.length >= 2 && nombre.length <= 50;
+}
+function validarPrecio(precio) {
+    const num = Number(precio);
+    return !isNaN(num) && num > 0;
+}
+
+// MODAL PRODUCTO (Crear / Editar)
 export function abrirModalProducto(producto = null) {
     const titulo = document.getElementById("tituloModalProducto");
     const form = document.getElementById("formProducto");
     mostrarError("errorProducto", "");
     form?.reset();
-
     const prodId = document.getElementById("prodId");
     const prodNombre = document.getElementById("prodNombre");
     const prodCategoria = document.getElementById("prodCategoria");
@@ -39,7 +69,6 @@ export function abrirModalProducto(producto = null) {
     const prodEstado = document.getElementById("prodEstado");
     const prodImagen = document.getElementById("prodImagen");
     const prodDescripcion = document.getElementById("prodDescripcion");
-
     if (producto) {
         if (titulo) titulo.textContent = "Editar publicación";
         if (prodId) prodId.value = producto.id;
@@ -56,7 +85,7 @@ export function abrirModalProducto(producto = null) {
 
     abrirModal("modalProducto");
 }
-
+// INICIALIZACIÓN DE FORMULARIOS
 export function inicializarFormularios(onActualizarCatalogo) {
     // Cierre de modales por botón [data-close] o clic en el fondo oscuro
     document.querySelectorAll("[data-close]").forEach((btn) => {
@@ -89,15 +118,27 @@ export function inicializarFormularios(onActualizarCatalogo) {
         abrirModalProducto(null);
     });
 
-    // 1. Login (POST /api/auth/login)
+    // 1. LOGIN (POST /api/auth/login)
     const formLogin = document.getElementById("formLogin");
     formLogin?.addEventListener("submit", async (e) => {
         e.preventDefault();
         mostrarError("errorLogin", "");
-
         const correo = document.getElementById("loginCorreo")?.value.trim() || "";
         const password = document.getElementById("loginPassword")?.value || "";
-
+        // Validaciones del lado del navegador
+        if (!correo || !password) {
+            mostrarError("errorLogin", "Todos los campos son obligatorios.");
+            return;
+        }
+        if (!validarEmail(correo)) {
+            mostrarError("errorLogin", "Ingresa un correo electrónico válido.");
+            return;
+        }
+        if (!validarPassword(password)) {
+            mostrarError("errorLogin", "La contraseña debe tener al menos 6 caracteres.");
+            return;
+        }
+        mostrarCargando("btnLoginSubmit", true, "Iniciar sesión");
         try {
             await iniciarSesion({ correo, password });
             await verificarSesion();
@@ -105,49 +146,91 @@ export function inicializarFormularios(onActualizarCatalogo) {
             cerrarModal("modalLogin");
             if (onActualizarCatalogo) await onActualizarCatalogo();
         } catch (error) {
-            mostrarError("errorLogin", error.message || "Credenciales inválidas");
+            mostrarError("errorLogin", error.message || "Credenciales inválidas.");
+        } finally {
+            mostrarCargando("btnLoginSubmit", false, "Iniciar sesión");
         }
     });
 
-    // 2. Registro (POST /api/auth/register + auto-login)
+    // 2. REGISTRO (POST /api/auth/registro + auto-login)
     const formRegistro = document.getElementById("formRegistro");
     formRegistro?.addEventListener("submit", async (e) => {
         e.preventDefault();
         mostrarError("errorRegistro", "");
-
         const username = document.getElementById("regUsername")?.value.trim() || "";
         const lastname = document.getElementById("regLastname")?.value.trim() || "";
         const correo = document.getElementById("regCorreo")?.value.trim() || "";
         const password = document.getElementById("regPassword")?.value || "";
-
+        // Validaciones del lado del navegador
+        if (!username || !lastname || !correo || !password) {
+            mostrarError("errorRegistro", "Todos los campos son obligatorios.");
+            return;
+        }
+        if (!validarNombre(username)) {
+            mostrarError("errorRegistro", "El nombre debe tener entre 2 y 50 caracteres.");
+            return;
+        }
+        if (!validarNombre(lastname)) {
+            mostrarError("errorRegistro", "El apellido debe tener entre 2 y 50 caracteres.");
+            return;
+        }
+        if (!validarEmail(correo)) {
+            mostrarError("errorRegistro", "Ingresa un correo electrónico válido.");
+            return;
+        }
+        if (!validarPassword(password)) {
+            mostrarError("errorRegistro", "La contraseña debe tener al menos 6 caracteres.");
+            return;
+        }
+        mostrarCargando("btnRegistroSubmit", true, "Registrarse");
         try {
             await registrarUsuario({ username, lastname, correo, password });
+            // Auto-login después del registro
             await iniciarSesion({ correo, password });
             await verificarSesion();
             formRegistro.reset();
             cerrarModal("modalRegistro");
             if (onActualizarCatalogo) await onActualizarCatalogo();
         } catch (error) {
-            mostrarError("errorRegistro", error.message || "No se pudo completar el registro");
+            mostrarError("errorRegistro", error.message || "No se pudo completar el registro.");
+        } finally {
+            mostrarCargando("btnRegistroSubmit", false, "Registrarse");
         }
     });
-
-    // 3. Crear / Editar Producto Admin (POST /api/catalogo o PUT /api/catalogo/:id)
+    // 3. CREAR / EDITAR PRODUCTO (Admin)
     const formProducto = document.getElementById("formProducto");
     formProducto?.addEventListener("submit", async (e) => {
         e.preventDefault();
         mostrarError("errorProducto", "");
-
         const id = document.getElementById("prodId")?.value;
+        const nombre = document.getElementById("prodNombre")?.value.trim() || "";
+        const categoria = document.getElementById("prodCategoria")?.value || "";
+        const precioRaw = document.getElementById("prodPrecio")?.value;
+        const estado = document.getElementById("prodEstado")?.value || "activo";
+        const imagen = document.getElementById("prodImagen")?.value.trim() || "";
+        const descripcion = document.getElementById("prodDescripcion")?.value.trim() || "";
+        // Validaciones del lado del navegador
+        if (!nombre || !categoria || !precioRaw) {
+            mostrarError("errorProducto", "Nombre, categoría y precio son obligatorios.");
+            return;
+        }
+        if (!validarNombre(nombre)) {
+            mostrarError("errorProducto", "El nombre debe tener entre 2 y 50 caracteres.");
+            return;
+        }
+        if (!validarPrecio(precioRaw)) {
+            mostrarError("errorProducto", "El precio debe ser un número mayor a 0.");
+            return;
+        }
         const datos = {
-            nombre: document.getElementById("prodNombre")?.value.trim() || "",
-            categoria: document.getElementById("prodCategoria")?.value || "",
-            precio: Number(document.getElementById("prodPrecio")?.value),
-            estado: document.getElementById("prodEstado")?.value || "activo",
-            imagen: document.getElementById("prodImagen")?.value.trim() || "",
-            descripcion: document.getElementById("prodDescripcion")?.value.trim() || ""
+            nombre,
+            categoria,
+            precio: Number(precioRaw),
+            estado,
+            imagen,
+            descripcion
         };
-
+        mostrarCargando("btnProductoSubmit", true, id ? "Actualizar" : "Publicar");
         try {
             if (id) {
                 await actualizarProducto(id, datos);
@@ -158,7 +241,9 @@ export function inicializarFormularios(onActualizarCatalogo) {
             cerrarModal("modalProducto");
             if (onActualizarCatalogo) await onActualizarCatalogo();
         } catch (error) {
-            mostrarError("errorProducto", error.message || "Error al guardar la publicación");
+            mostrarError("errorProducto", error.message || "Error al guardar la publicación.");
+        } finally {
+            mostrarCargando("btnProductoSubmit", false, id ? "Actualizar" : "Publicar");
         }
     });
 }

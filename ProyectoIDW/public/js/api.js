@@ -11,17 +11,27 @@ async function solicitarAPI(ruta, opciones = {}) {
                 ...opciones.headers
             }
         });
-        // Convertimos la respuesta a JSON
-        const resultado = await respuesta.json();
-        // Comprobamos si ocurrió un error
+        // Intentar leer la respuesta como JSON, si falla usar texto
+        let resultado;
+        const contentType = respuesta.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+            resultado = await respuesta.json();
+        } else {
+            // Si el servidor devuelve HTML (ej. error 500 de Express)
+            const texto = await respuesta.text();
+            resultado = { message: texto || `Error ${respuesta.status}` };
+        }
+        // Comprobar si ocurrió un error HTTP
         if (!respuesta.ok) {
             throw new Error(
-                resultado.message || "Error en la solicitud"
+                resultado.message ||
+                resultado.error ||
+                `Error ${respuesta.status}: ${respuesta.statusText}`
             );
         }
         return resultado;
     } catch (error) {
-        console.error("Error en la API:", error);
+        console.error(`Error en la API (${ruta}):`, error);
         throw error;
     }
 }
@@ -29,9 +39,8 @@ async function solicitarAPI(ruta, opciones = {}) {
 export async function obtenerProductos() {
     return await solicitarAPI("/catalogo");
 }
-
 export async function obtenerProducto(id) {
-    return solicitarAPI(`/catalogo/${id}`);
+    return await solicitarAPI(`/catalogo/${id}`);
 }
 export async function crearProducto(datos) {
     return await solicitarAPI("/catalogo", {
@@ -52,16 +61,14 @@ export async function eliminarProducto(id) {
 }
 // FUNCIONES DE AUTENTICACIÓN
 export async function iniciarSesion(datos) {
-    return solicitarAPI("/auth/login", {
+    return await solicitarAPI("/auth/login", {
         method: "POST",
         body: JSON.stringify(datos)
     });
 }
-
 export async function obtenerSesionActual() {
     return await solicitarAPI("/auth/me");
 }
-
 export async function registrarUsuario(datos) {
     return await solicitarAPI("/auth/registro", {
         method: "POST",
@@ -69,7 +76,7 @@ export async function registrarUsuario(datos) {
     });
 }
 export async function cerrarSesion() {
-    return solicitarAPI("/auth/logout", {
+    return await solicitarAPI("/auth/logout", {
         method: "POST"
     });
 }
