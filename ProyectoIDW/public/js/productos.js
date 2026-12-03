@@ -1,8 +1,18 @@
+// public/js/productos.js
 import { obtenerProductos, eliminarProducto } from "./api.js";
 import { esAdmin, obtenerUsuarioActual } from "./auth.js";
 import { abrirModal } from "./formularios.js";
 import { agregarAlCarrito } from "./carrito.js";
-import { mostrarToast, confirmarAccion, abrirConsulta } from "./ui.js";
+
+// Si NO tienes ui.js, usa estas funciones nativas temporalmente:
+const mostrarToast = (msg, tipo = "ok") => {
+    if (tipo === "error") alert(`Error: ${msg}`);
+    else alert(msg);
+};
+const confirmarAccion = (msg) => confirm(msg);
+const abrirConsulta = (producto) => {
+    alert(`Consulta sobre: ${producto.nombre}\n\nContacta a la academia para más información.`);
+};
 
 const INFO_SECCION = {
     "Academias": {
@@ -172,12 +182,10 @@ export function refrescarVistaProductos() {
     mostrarProductos(lista);
 }
 
-// Productos regulados: se consultan, no se agregan al carrito
 function esRegulado(producto) {
     return perteneceASeccion(producto.categoria, "Armas de Fuego");
 }
 
-// Durante una búsqueda ninguna pestaña debe aparecer activa: los resultados abarcan todas las secciones
 function actualizarEstadoBusqueda(texto, cantidad) {
     const buscando = Boolean(texto);
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -199,7 +207,7 @@ function actualizarEstadoBusqueda(texto, cantidad) {
 }
 
 export function mostrarProductos(lista) {
-    const grid = document.getElementById("gridSeccionActiva");
+    const grid = document.getElementById("contenedorProductos");
     if (!grid) return;
 
     grid.replaceChildren();
@@ -283,7 +291,6 @@ export function mostrarProductos(lista) {
 
         actions.appendChild(btnAgregar);
 
-        // Los botones Editar/Eliminar aparecen en los productos guardados en tu BD
         if (admin && !esItemBase) {
             const btnEditar = document.createElement("button");
             btnEditar.type = "button";
@@ -320,9 +327,7 @@ export async function cargarProductos() {
         const respuesta = await obtenerProductos();
         const delServidor = Array.isArray(respuesta) ? respuesta : (respuesta.data ?? []);
         modoDemo = false;
-
-        // Mantiene siempre los productos base y añade encima/después todo lo publicado en el servidor
-        catalogoBase = [...productosPrueba, ...delServidor];
+        catalogoBase = delServidor;
     } catch {
         catalogoBase = [...productosPrueba];
         modoDemo = true;
