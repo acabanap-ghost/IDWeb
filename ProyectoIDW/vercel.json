@@ -1,5 +1,5 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/src/app.js" }
+    { "source": "/api/(.*)", "destination": "/src/server.js" }
   ]
 }
