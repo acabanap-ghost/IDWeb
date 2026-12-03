@@ -63,7 +63,3 @@ CREATE INDEX IF NOT EXISTS idx_catalogo_estado      ON catalogo (estado);
 CREATE INDEX IF NOT EXISTS idx_inscripcion_usuario  ON inscripcion (id_usuario);
 CREATE INDEX IF NOT EXISTS idx_inscripcion_catalogo ON inscripcion (id_catalogo);
 
--- Nota de portabilidad:
---   MySQL      -> INTEGER PRIMARY KEY AUTOINCREMENT  =>  INT PRIMARY KEY AUTO_INCREMENT
---   PostgreSQL -> INTEGER PRIMARY KEY AUTOINCREMENT  =>  SERIAL PRIMARY KEY
---   (y datetime('now') => CURRENT_TIMESTAMP, quitar PRAGMA y COLLATE NOCASE)
