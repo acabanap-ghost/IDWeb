@@ -1,11 +1,8 @@
+// public/js/carrito.js
 import { obtenerUsuarioActual } from "./auth.js";
-<<<<<<< HEAD
-=======
-import { mostrarToast } from "./ui.js";
 import { crearPedido } from "./api.js";
 import { cargarProductos } from "./productos.js";
 
->>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
 const STORAGE_CART = "sporttactico_carrito";
 function mostrarToast(mensaje, tipo = "ok") {
     if (tipo === "error") {
@@ -41,10 +38,8 @@ function guardarCarrito(items) {
 export function agregarAlCarrito(producto) {
     const carrito = leerCarrito();
     const existente = carrito.find((item) => item.id === producto.id && item.nombre === producto.nombre);
-<<<<<<< HEAD
-=======
     const stockMax = Number(producto.stock ?? 0);
->>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
+
     if (existente) {
         if (existente.cantidad >= stockMax) {
             mostrarToast(`Stock máximo alcanzado (${stockMax}).`, "error");
@@ -67,14 +62,12 @@ export function agregarAlCarrito(producto) {
 function cambiarCantidad(index, delta) {
     const carrito = leerCarrito();
     if (!carrito[index]) return;
-<<<<<<< HEAD
-=======
+
     if (delta > 0 && carrito[index].stock !== undefined && carrito[index].cantidad >= carrito[index].stock) {
-    mostrarToast(`Stock máximo alcanzado (${carrito[index].stock}).`, "error");
-    return;
+        mostrarToast(`Stock máximo alcanzado (${carrito[index].stock}).`, "error");
+        return;
     }
 
->>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
     carrito[index].cantidad += delta;
     if (carrito[index].cantidad <= 0) {
         carrito.splice(index, 1);
@@ -88,12 +81,16 @@ export function renderizarCarrito() {
     const contador = document.getElementById("contadorCarrito");
     const lista = document.getElementById("listaCarrito");
     const totalEl = document.getElementById("totalCarrito");
+    
     const totalItems = carrito.reduce((acc, item) => acc + item.cantidad, 0);
     const totalMonto = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+    
     if (contador) contador.textContent = totalItems;
     if (totalEl) totalEl.textContent = `S/ ${totalMonto.toFixed(2)}`;
     if (!lista) return;
+    
     lista.replaceChildren();
+    
     if (carrito.length === 0) {
         const vacio = document.createElement("p");
         vacio.className = "cart-empty";
@@ -105,25 +102,34 @@ export function renderizarCarrito() {
     carrito.forEach((item, index) => {
         const fila = document.createElement("div");
         fila.className = "cart-item";
+        
         const info = document.createElement("div");
         info.className = "cart-item-info";
+        
         const titulo = document.createElement("h4");
         titulo.textContent = item.nombre;
+        
         const subtotal = document.createElement("span");
         subtotal.textContent = `S/ ${item.precio.toFixed(2)} c/u`;
+        
         info.append(titulo, subtotal);
+        
         const controles = document.createElement("div");
         controles.className = "cart-qty-controls";
+        
         const btnMenos = document.createElement("button");
         btnMenos.type = "button";
         btnMenos.textContent = "-";
         btnMenos.addEventListener("click", () => cambiarCantidad(index, -1));
+        
         const cantidad = document.createElement("span");
         cantidad.textContent = item.cantidad;
+        
         const btnMas = document.createElement("button");
         btnMas.type = "button";
         btnMas.textContent = "+";
         btnMas.addEventListener("click", () => cambiarCantidad(index, 1));
+        
         controles.append(btnMenos, cantidad, btnMas);
         fila.append(info, controles);
         lista.appendChild(fila);
@@ -136,41 +142,34 @@ export function inicializarCarrito(abrirModalLoginFn) {
     const btnCerrar = document.getElementById("btnCerrarCarrito");
     const btnVaciar = document.getElementById("btnVaciarCarrito");
     const btnFinalizar = document.getElementById("btnFinalizarCompra");
+    
     const abrir = () => drawer?.classList.remove("hidden");
     const cerrar = () => drawer?.classList.add("hidden");
+    
     btnAbrir?.addEventListener("click", abrir);
     btnCerrar?.addEventListener("click", cerrar);
     drawer?.addEventListener("click", (e) => {
         if (e.target === drawer) cerrar();
     });
+    
     btnVaciar?.addEventListener("click", () => {
         guardarCarrito([]);
         renderizarCarrito();
     });
-<<<<<<< HEAD
-    btnFinalizar?.addEventListener("click", () => {
-=======
-
+    
     btnFinalizar?.addEventListener("click", async () => {
->>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
         const carrito = leerCarrito();
         if (carrito.length === 0) {
             mostrarToast("Agrega al menos un ítem al carrito antes de confirmar.", "error");
             return;
         }
+        
         const usuario = obtenerUsuarioActual();
         if (!usuario) {
             cerrar();
             if (abrirModalLoginFn) abrirModalLoginFn();
             return;
         }
-<<<<<<< HEAD
-        const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
-        mostrarToast(`¡Reserva confirmada para ${usuario.nombre}! Total: S/ ${total.toFixed(2)}`, "ok");
-        guardarCarrito([]);
-        renderizarCarrito();
-        cerrar();
-=======
 
         try {
             const respuesta = await crearPedido(carrito);
@@ -180,11 +179,11 @@ export function inicializarCarrito(abrirModalLoginFn) {
             guardarCarrito([]);
             renderizarCarrito();
             cerrar();
-            await cargarProductos();
+            await cargarProductos(); // Recarga el catálogo para actualizar el stock
         } catch (error) {
             mostrarToast(error.message || "No se pudo confirmar la reserva.", "error");
         }
->>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
     });
+    
     renderizarCarrito();
 }
