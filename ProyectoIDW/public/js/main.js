@@ -62,36 +62,35 @@ function inicializarPestanasSeccion() {
 document.addEventListener("DOMContentLoaded", async () => {
     console.log("Tienda deportiva iniciada correctamente");
 
-    // 1. Inicializar formularios (login, registro, modal producto)
-    // Importante hacerlo primero para que los botones funcionen
-    inicializarFormularios(async () => {
-        await cargarProductos();
-    });
-
-    // 2. Inicializar carrito (conecta btnAbrirCarrito con el panel)
-    inicializarCarrito(() => abrirModal("modalLogin"));
-
-    // 3. Verificar sesión (muestra u oculta botones de admin)
+    // 1. Verificar sesión
     await verificarSesion();
 
-    // 4. Comprobar si estamos en la página del catálogo (usando el ID real del HTML)
-    if (document.getElementById("gridSeccionActiva")) {
-        // Pestañas y buscador
+    // 2. Inicializar formularios (login/registro/producto)
+    inicializarFormularios(async () => {
+        if (document.getElementById("gridSeccionActiva")) {
+            await cargarProductos();
+        }
+    });
+
+    // 3. Catálogo principal (index.html)
+    const contenedor = document.getElementById("gridSeccionActiva");
+    if (contenedor) {
         inicializarPestanasSeccion();
 
-        // Callback para botón Editar
         registrarCallbackEditar((producto) => {
             abrirModalProducto(producto);
         });
 
-        // Mensaje de carga
-        const grid = document.getElementById("gridSeccionActiva");
-        grid.innerHTML = "<p>Cargando catálogo...</p>";
-
-        // Cargar productos
+        contenedor.textContent = "Cargando catálogo...";
         await cargarProductos();
     }
-    // 5. Botón de cerrar sesión
+
+    // 4. Carrito
+    inicializarCarrito(() => {
+        abrirModal("modalLogin");
+    });
+
+    // 5. Cerrar sesión
     document.getElementById("btnCerrarSesion")?.addEventListener("click", async () => {
         await ejecutarLogout(async () => {
             await cargarProductos();

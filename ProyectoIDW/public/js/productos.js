@@ -209,7 +209,7 @@ function actualizarEstadoBusqueda(texto, cantidad) {
 export function mostrarProductos(lista) {
     const grid = document.getElementById("gridSeccionActiva");
     if (!grid) return;
-
+    
     grid.replaceChildren();
 
     if (lista.length === 0) {
