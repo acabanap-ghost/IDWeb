@@ -39,16 +39,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Archivos estáticos del frontend (public/index.html, css, js)
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Ruta base para verificar el estado del servidor
-app.get('/', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: `Servidor activo en el puerto ${process.env.PORT || 3000}`
-  });
-});
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Rutas principales de la API
 app.use('/api/auth', authRoutes);
