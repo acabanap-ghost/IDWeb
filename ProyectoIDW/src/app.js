@@ -33,8 +33,14 @@ app.use(session({
   }
 }));
 
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 // Archivos estáticos del frontend (public/index.html, css, js)
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Ruta base para verificar el estado del servidor
 app.get('/', (req, res) => {
