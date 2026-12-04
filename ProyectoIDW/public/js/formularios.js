@@ -1,3 +1,4 @@
+// public/js/formularios.js
 import {
     iniciarSesion,
     registrarUsuario,
@@ -6,10 +7,13 @@ import {
 } from "./api.js";
 import { verificarSesion } from "./auth.js";
 
+// ============================================================
 // UTILIDADES DE MODALES
+// ============================================================
 export function abrirModal(idModal) {
     document.getElementById(idModal)?.classList.remove("hidden");
 }
+
 export function cerrarModal(idModal) {
     document.getElementById(idModal)?.classList.add("hidden");
 }

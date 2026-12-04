@@ -327,8 +327,10 @@ export async function cargarProductos() {
         const respuesta = await obtenerProductos();
         const delServidor = Array.isArray(respuesta) ? respuesta : (respuesta.data ?? []);
         modoDemo = false;
-        catalogoBase = delServidor;
-    } catch {
+
+        // Mantiene siempre los productos base y añade encima/después todo lo publicado en el servidor
+    catalogoBase = delServidor;    
+} catch {
         catalogoBase = [...productosPrueba];
         modoDemo = true;
     }

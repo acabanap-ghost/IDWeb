@@ -1,4 +1,11 @@
 import { obtenerUsuarioActual } from "./auth.js";
+<<<<<<< HEAD
+=======
+import { mostrarToast } from "./ui.js";
+import { crearPedido } from "./api.js";
+import { cargarProductos } from "./productos.js";
+
+>>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
 const STORAGE_CART = "sporttactico_carrito";
 function mostrarToast(mensaje, tipo = "ok") {
     if (tipo === "error") {
@@ -34,13 +41,22 @@ function guardarCarrito(items) {
 export function agregarAlCarrito(producto) {
     const carrito = leerCarrito();
     const existente = carrito.find((item) => item.id === producto.id && item.nombre === producto.nombre);
+<<<<<<< HEAD
+=======
+    const stockMax = Number(producto.stock ?? 0);
+>>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
     if (existente) {
+        if (existente.cantidad >= stockMax) {
+            mostrarToast(`Stock máximo alcanzado (${stockMax}).`, "error");
+            return;
+        }
         existente.cantidad += 1;
     } else {
         carrito.push({
             id: producto.id,
             nombre: producto.nombre,
             precio: Number(producto.precio),
+            stock: stockMax,
             cantidad: 1
         });
     }
@@ -51,6 +67,14 @@ export function agregarAlCarrito(producto) {
 function cambiarCantidad(index, delta) {
     const carrito = leerCarrito();
     if (!carrito[index]) return;
+<<<<<<< HEAD
+=======
+    if (delta > 0 && carrito[index].stock !== undefined && carrito[index].cantidad >= carrito[index].stock) {
+    mostrarToast(`Stock máximo alcanzado (${carrito[index].stock}).`, "error");
+    return;
+    }
+
+>>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
     carrito[index].cantidad += delta;
     if (carrito[index].cantidad <= 0) {
         carrito.splice(index, 1);
@@ -123,7 +147,12 @@ export function inicializarCarrito(abrirModalLoginFn) {
         guardarCarrito([]);
         renderizarCarrito();
     });
+<<<<<<< HEAD
     btnFinalizar?.addEventListener("click", () => {
+=======
+
+    btnFinalizar?.addEventListener("click", async () => {
+>>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
         const carrito = leerCarrito();
         if (carrito.length === 0) {
             mostrarToast("Agrega al menos un ítem al carrito antes de confirmar.", "error");
@@ -135,11 +164,27 @@ export function inicializarCarrito(abrirModalLoginFn) {
             if (abrirModalLoginFn) abrirModalLoginFn();
             return;
         }
+<<<<<<< HEAD
         const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
         mostrarToast(`¡Reserva confirmada para ${usuario.nombre}! Total: S/ ${total.toFixed(2)}`, "ok");
         guardarCarrito([]);
         renderizarCarrito();
         cerrar();
+=======
+
+        try {
+            const respuesta = await crearPedido(carrito);
+            const pedido = respuesta.data ?? respuesta;
+
+            mostrarToast(`¡Reserva confirmada para ${usuario.nombre}! Total: S/ ${Number(pedido.total).toFixed(2)}`, "ok");
+            guardarCarrito([]);
+            renderizarCarrito();
+            cerrar();
+            await cargarProductos();
+        } catch (error) {
+            mostrarToast(error.message || "No se pudo confirmar la reserva.", "error");
+        }
+>>>>>>> 43bb4fe3cf1b44c0d39e9c17efe2df8f923a3972
     });
     renderizarCarrito();
 }
