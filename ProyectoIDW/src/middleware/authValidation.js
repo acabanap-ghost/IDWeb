@@ -47,21 +47,17 @@ export const validateCamposLogin = function (req, res, next) {
 // Verifica que exista una sesión de usuario activa
 export const validateSession = function (req, res, next) {
     const user = req.session?.user;
-
     if (!user) {
         return res.status(401).json({ success: false, message: 'No se ha iniciado sesión' });
     }
-
     next();
 };
 
 // Verifica que el usuario autenticado tenga rol de administrador
 export const roleValidation = function (req, res, next) {
     const user = req.session?.user;
-
     if (!user || user.rol !== 'admin') {
         return res.status(403).json({ success: false, message: 'No tienes permisos para acceder a esta ruta' });
     }
-
     next();
 };
