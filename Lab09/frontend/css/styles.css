@@ -1,0 +1,187 @@
+/* Estilos generales */
+body {
+    background-color: white;
+    color: #333333;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+/* Barra de navegación */
+.navbar {
+    background-color: white;
+    border-bottom: 1px solid #dddddd;
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    color: #7543a5;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.navbar-brand:hover {
+    color: #603586;
+}
+
+.nav-link {
+    color: #444444;
+    text-decoration: none;
+}
+
+.nav-link:hover {
+    color: #7543a5;
+}
+
+/* Títulos */
+h1 {
+    color: #333333;
+    margin-bottom: 15px;
+}
+
+h2 {
+    color: #333333;
+    margin-bottom: 20px;
+}
+
+h4, h5 {
+    color: #7543a5;
+}
+
+/* Página principal */
+.presentacion {
+    text-align: center;
+    padding: 80px 15px;
+}
+
+.presentacion p {
+    max-width: 650px;
+    margin: 15px auto 25px;
+    line-height: 1.6;
+}
+
+.informacion {
+    padding: 30px 0 60px;
+}
+
+/* Tarjetas */
+.card {
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+    box-shadow: none;
+}
+
+.card-body {
+    padding: 25px;
+}
+
+.card-title {
+    margin-bottom: 15px;
+}
+
+.card-text {
+    color: #555555;
+    line-height: 1.5;
+}
+
+/* Formularios de registro e inicio de sesión */
+.formulario-registro,
+.formulario-login {
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 30px;
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+}
+
+.formulario-registro p,
+.formulario-login p {
+    color: #555555;
+}
+
+.form-label {
+    color: #333333;
+}
+
+/* Campos de texto */
+.form-control {
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 10px;
+}
+
+.form-control:focus {
+    border-color: #7543a5;
+    box-shadow: 0 0 0 0.15rem rgba(117, 67, 165, 0.2);
+}
+
+/* Botones */
+.btn-primary {
+    background-color: #7543a5;
+    border-color: #7543a5;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #603586;
+    border-color: #603586;
+    color: white;
+}
+
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: #603586 !important;
+    border-color: #603586 !important;
+    box-shadow: none !important;
+}
+
+/* Enlaces de formularios */
+.formulario-registro a,
+.formulario-login a {
+    color: #7543a5;
+    text-decoration: none;
+}
+
+.formulario-registro a:hover,
+.formulario-login a:hover {
+    text-decoration: underline;
+}
+
+/* Dashboard */
+.panel-principal {
+    padding: 45px 0 25px;
+}
+
+.panel-principal p {
+    color: #555555;
+}
+
+.opciones-panel {
+    padding: 20px 0 60px;
+}
+
+/* Pie de página */
+footer {
+    border-top: 1px solid #dddddd;
+    padding: 20px;
+    color: #666666;
+    margin-top: 30px;
+}
+
+/* Adaptación para celulares */
+@media (max-width: 576px) {
+
+    .presentacion {
+        padding: 50px 15px;
+    }
+
+    .formulario-registro,
+    .formulario-login {
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .navbar .container {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
